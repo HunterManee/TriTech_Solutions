@@ -2,8 +2,21 @@ import Displays.SelectDisplay   as Select
 from Objects.Person             import Person
 from Objects.Organization       import Organization
 
+# PERSON
+
 def getPerson_byContact(cur) -> Person:
-    name = input("Enter Person's Contact => ")
+    contact = input("Enter Person's Contact => ")
+    sql =   '''
+            SELECT personID 
+            FROM Person_has_Contact
+            WHERE contact = %s;
+            '''
+    cur.execute(sql, (contact, ))
+    output = cur.fetchone()
+    if output is None: return None
+    (personID,) = output
+    return getPerson_byID(cur, personID)
+
 
 def getPerson_byName(cur) -> Person:
     name = input("Enter Person's Name => ")
@@ -16,14 +29,12 @@ def getPerson_byName(cur) -> Person:
             AS People
             WHERE FullName LIKE %s;
             '''
- 
     cur.execute(sql, (f"%{name}%",))
     output = cur.fetchall()
+
     if len(output) == 0: return None
     if len(output) == 1: return getPerson_byID(cur, output[0][0])
-    personID = Select.selectPerson(cur, output)
-    if personID is None: return None
-    return getPerson_byID(cur, personID)
+    return Select.selectPerson(cur, output)
 
 
 def getPerson_byID(cur, personID: int = None) -> Person:
@@ -91,7 +102,34 @@ def __personOrg_has_Person(cur, person: Person) -> None:
     for line in output:
         person.populateOrg_has_Person(line)
 
+#ORGANIZATION
 
+def getOrganization_byContact(cur) -> Organization:
+    contact = input("Enter Organization's Contact: ")
+    sql =   '''
+            SELECT orgID 
+            FROM Org_has_Contact
+            WHERE contact = %s;
+            '''
+    cur.execute(sql, (contact, ))
+    output = cur.fetchone()
+    if output is None: return None
+    (orgID,) = output
+    return getOrganization_byID(cur, orgID)
+
+def getOrganization_byName(cur) -> Organization:
+    name = input("Enter Organization's Name => ")
+    sql =   '''
+            SELECT orgID, orgName
+            FROM Organization
+            WHERE orgName LIKE %s;
+            '''
+    cur.execute(sql, (f"%{name}%",))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getOrganization_byID(cur, output[0][0])
+    return Select.selectOrganization(cur, output)
 
 
 def getOrganization_byID(cur, orgID: int = None) -> Organization:
@@ -102,8 +140,8 @@ def getOrganization_byID(cur, orgID: int = None) -> Organization:
 
     sql =   '''
             SELECT orgName, street, city, state, zip
-            From Organization
-            Where orgID = %s;
+            FROM Organization
+            WHERE orgID = %s;
             '''
 
     cur.execute(sql, (orgID,))
@@ -114,11 +152,95 @@ def getOrganization_byID(cur, orgID: int = None) -> Organization:
     org.setOrgID(orgID)
     org.populateOrg(output)
 
-    # CONTACT
-    # ORGANIZATION TYPE
-    # DESIGNATION
-    # SUPPLIER
-    # CONTRACTOR
-    # PERSON ROLE
-    
+    __Org_has_Contact(cur, org)
+    __Org_has_Type(cur, org)
+    __Org_has_Designation(cur, org)
+    __Org_has_Supplier(cur, org)
+    __Org_has_Contractor(cur, org)
+    __orgOrg_has_Person(cur, org)
+
     return org
+
+def __Org_has_Contact(cur, org: Organization):
+    orgID = org.getOrgID()
+    sql =   '''
+            SELECT contact, contactTypeID
+            FROM Org_has_Contact
+            WHERE orgID = %s;
+            '''
+
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    for line in output:
+        org.populateOrg_has_Contact(line)
+
+def __Org_has_Type(cur, org: Organization):
+    orgID = org.getOrgID()
+    sql =   '''
+            SELECT orgTypeID
+            FROM Org_has_Type
+            WHERE orgID = %s;
+            '''
+
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    for line in output:
+        org.populateOrgType(line)
+
+def __Org_has_Designation(cur, org: Organization):
+    orgID = org.getOrgID()
+    sql =   '''
+            SELECT desID
+            FROM Org_has_Designation
+            WHERE orgID = %s;
+            '''
+
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    for line in output:
+        org.populateOrg_has_Designation(line)
+
+def __Org_has_Supplier(cur, org: Organization):
+    orgID = org.getOrgID()
+    sql =   '''
+            SELECT specID
+            FROM Org_has_Supplier
+            WHERE orgID = %s;
+            '''
+
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    for line in output:
+        org.populateOrg_has_Supplier(line)
+
+def __Org_has_Contractor(cur, org: Organization):
+    orgID = org.getOrgID()
+    sql =   '''
+            SELECT specID
+            FROM Org_has_Contractor
+            WHERE orgID = %s;
+            '''
+
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    for line in output:
+        org.populateOrg_has_Contractor(line)
+
+def __orgOrg_has_Person(cur, org: Organization):
+    orgID = org.getOrgID()
+    sql =   '''
+            SELECT personID, roleID
+            FROM Org_has_Person
+            WHERE orgID = %s;
+            '''
+    
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    for line in output:
+        org.populateOrg_has_Person(line)

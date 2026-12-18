@@ -65,7 +65,6 @@ class Person:
         return self.__location
     def setLocation(self, location: tuple) -> None:
         ''' (street: str, city: str, state: str, zip: str) '''
-
         street: str = location[0]
         city:   str = location[1]
         state:  str = location[2]
@@ -79,7 +78,7 @@ class Person:
 
 # CONTACT
     def getContact(self) -> list[tuple]:
-        ''' data => (contact: str, contactTypeID: int) '''
+        ''' data => [(contact: str, contactTypeID: int)] '''
         newList = []
         for data in self.__contact:
             newList.append(data)
@@ -87,11 +86,9 @@ class Person:
     def addContact(self, data: tuple) -> None:
         ''' data => (contact: str, contactTypeID: int) '''
         if data in self.__contact: return None
-        contact:        str = data[0].strip()
-        contactTypeID:  int = data[1]
-        self.__contact.append((contact, contactTypeID))
+        self.__contact.append(data)
     def removeContact(self, data: tuple) -> None:
-        ''' data => (personID: int, contact: str, contactTypeID: int) '''
+        ''' data => (contact: str, contactTypeID: int) '''
         if data not in self.__contact: return None
         self.__contact.remove(data)
 
@@ -116,38 +113,38 @@ class Person:
         for data in self.__orgRole:
             newList.append(data)
         return newList
-    def addOrgRole(self, t: tuple) -> None:
+    def addOrgRole(self, data: tuple) -> None:
         ''' t => (orgID: int, roleID: int) '''
-        if t in self.__orgRole: return None
-        self.__orgRole.append(t)
-    def removeOrgRole(self, t: tuple) -> None:
+        if data in self.__orgRole: return None
+        self.__orgRole.append(data)
+    def removeOrgRole(self, data: tuple) -> None:
         ''' t => (orgID: int, roleID: int) '''
-        if t not in self.__orgRole: return None
-        self.__orgRole.remove(t)
+        if data not in self.__orgRole: return None
+        self.__orgRole.remove(data)
 
 # POPULATE
-    def populatePerson(self, t: tuple) -> None:
+    def populatePerson(self, data: tuple) -> None:
         ''' t => (firstName: str, lastName: str,
                   street: str, city: str, state: str, zip: str)'''
-        (firstName, lastName, street, city, state,  zip) = t
+        (firstName, lastName, street, city, state,  zip) = data
         fullName = (firstName, lastName)
         self.setFullName(fullName)
         location = (street, city, state, zip)
         self.setLocation(location)
 
-    def populatePerson_has_Contact(self, t: tuple) -> None:
-        ''' t => (contact: str, contactTypeID: int) '''
-        self.addContact(t)
+    def populatePerson_has_Contact(self, data: tuple) -> None:
+        ''' data => (contact: str, contactTypeID: int) '''
+        self.addContact(data)
 
 
-    def populatePerson_has_Role(self, t: tuple) -> None:
-        ''' t => (roleID: int) '''
-        (roleID,) = t
+    def populatePerson_has_Role(self, data: tuple) -> None:
+        ''' data => (roleID: int) '''
+        (roleID,) = data
         self.addPerRole(roleID)
     
-    def populateOrg_has_Person(self, t: tuple) -> None:
-        ''' t => (orgID: int, roleID: int) '''
-        self.addOrgRole(t)
+    def populateOrg_has_Person(self, data: tuple) -> None:
+        ''' data => (orgID: int, roleID: int) '''
+        self.addOrgRole(data)
 
 # PROCESS
     def processPerson(self) -> tuple:

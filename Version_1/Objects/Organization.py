@@ -9,10 +9,10 @@ class Organization:
         #Intersection Tables
         self.__contact:     list[tuple] = []    #[(contact: str, contactTypeID: int)]   * Org_has_Contact
         self.__orgType:     list[int]   = []    #[orgTypeID: int]                       * Org_has_Type
-        self.__designation: list[int]   = []    #[desID: int]
-        self.__supplier:    list[int]   = []    #[specID: int]
-        self.__contractor:  list[int]   = []    #[specID: int]
-        self.__perRole:     list[tuple] = []    #[(personID: int, roleID: int)]                          * 
+        self.__designation: list[int]   = []    #[desID: int]                           * Org_has_Designation
+        self.__supplier:    list[int]   = []    #[specID: int]                          * ORg_has_Supplier
+        self.__contractor:  list[int]   = []    #[specID: int]                          * Org_has_Contractor
+        self.__perRole:     list[tuple] = []    #[(personID: int, roleID: int)]         * Org_has_Person
 
 
         # Copy constructor functionality
@@ -52,33 +52,141 @@ class Organization:
         return self.__location
     def setLocation(self, location: tuple) -> None:
         ''' (street: str, city: str, state: str, zip: str) '''
-        street: str = location[0].strip()
-        city:   str = location[1].strip()
-        state:  str = location[2].strip()
-        zip:    str = location[3].strip()
+        street: str = location[0]
+        city:   str = location[1]
+        state:  str = location[2]
+        zip:    str = location[3]
         if(street   == ""): street  = None
         if(city     == ""): city    = None
         if(state    == ""): state   = None
         if(zip      == ""): zip     = None
         self.__location = (street, city, state, zip)
 
-    
 # CONTACT
+    def getContact(self) -> list[tuple]:
+        ''' data => [(contact: str, contactTypeID: int)] '''
+        newList = []
+        for data in self.__contact:
+            newList.append(data)
+        return newList
+    def addContact(self, data: tuple) -> None:
+        ''' data => (contact: str, contactTypeID: int) '''
+        if data in self.__contact: return None
+        self.__contact.append(data)
+    def removeContact(self, data: tuple) -> None:
+        ''' data => (contact: str, contaactTypeID: int) '''
+        if data not in self.__contact: return None
+        self.__contact.remove(data)
+
 # ORGANIZATION TYPE
+    def getOrgType(self) -> list[int]:
+        ''' return => [orgTypeID: int] '''
+        newList = []
+        for data in self.__orgType:
+            newList.append(data)
+        return newList
+    def addOrgType(self, orgTypeID: int) -> None:
+        if orgTypeID in self.__orgType: return None
+        self.__orgType.append(orgTypeID)
+    def removeOrgType(self, orgTypeID: int) -> None:
+        if orgTypeID not in self.__orgType: return None
+        self.__orgType.remove(orgTypeID)
+
 # DESIGNATION
+    def getDesignation(self) -> list[int]:
+        ''' return => [desID: int] '''
+        newList = []
+        for data in self.__designation:
+            newList.append(data)
+        return newList
+    def addDesignation(self, desID: int) -> None:
+        if desID in self.__designation: return None
+        self.__designation.append(desID)
+    def removeDesignation(self, desID: int) -> None:
+        if desID not in self.__designation: return None
+        self.__designation.remove(desID)
+
 # SUPPLIER
+    def getSupplier(self) -> list[int]:
+        ''' return => [specID: int] '''
+        newList = []
+        for data in self.__supplier:
+            newList.append(data)
+        return newList
+    def addSupplier(self, specID: int) -> None:
+        if specID in self.__supplier: return None
+        self.__supplier.append(specID)
+    def removeSupplier(self, specID: int) -> None:
+        if specID not in self.__supplier: return None
+        self.__supplier.remove(specID)
+
 # CONTRACTOR
+    def getContractor(self) -> list[int]:
+        ''' return => [specID: int] '''
+        newList = []
+        for data in self.__contractor:
+            newList.append(data)
+        return newList
+    def addContractor(self, specID: int) -> None:
+        if specID in self.__contractor: return None
+        self.__contractor.append(specID)
+    def removeContractor(self, specID: int) -> None:
+        if specID not in self.__contractor: return None
+        self.__contractor.remove(specID)
+
 # PERSON ROLE
+    def getPersonRole(self) -> list[tuple]:
+        ''' return => [(personID: int, roleID: int)] '''
+        newList = []
+        for data in self.__perRole:
+            newList.append(data)
+        return newList
+    def addPersonRole(self, data: tuple) -> None:
+        if data in self.__perRole: return
+        self.__perRole.append(data)
+    def removePersonRole(self, data: tuple) -> None:
+        if data not in self.__perRole: return
+        self.__perRole.remove(data)        
 
 # POPULATE
-    def populateOrg(self, t: tuple) -> None:
-        ''' t => (orgName: str
+    def populateOrg(self, data: tuple) -> None:
+        ''' data => (orgName: str
                   street: str, city: str, state: str, zip: str)''' 
-        (orgName, street, city, state, zip) = t
+        (orgName, street, city, state, zip) = data
         self.setOrgName(orgName)
         location = (street, city, state, zip)
         self.setLocation(location)
 
+    def populateOrg_has_Contact(self, data: tuple) -> None:
+        ''' data => (contact: str, contactTypeID: int) '''
+        self.addContact(data)
+
+    def populateOrgType(self, data: tuple) -> None:
+        ''' data => (orgTypeID: int) '''
+        (orgTypeID, ) = data
+        self.addOrgType(orgTypeID)
+
+    def populateOrg_has_Designation(self, data: tuple) -> None:
+        ''' data => (desID: int) '''
+        (desID, ) = data
+        self.addDesignation(desID)
+
+    def populateOrg_has_Supplier(self, data: tuple) -> None:
+        ''' data => (specID: int) '''
+        (specID, ) = data
+        self.addSupplier(specID)
+
+    def populateOrg_has_Contractor(self, data: tuple) -> None:
+        ''' data => (specID: int) '''
+        (specID, ) = data
+        self.addContractor(specID)
+
+    def populateOrg_has_Person(self, data: tuple) -> None:
+        ''' data => (personID: int, roleID: int) '''
+        self.addPersonRole(data)
+
+    
+    
 # PROCESS
 
 #VALIDATE

@@ -1,5 +1,6 @@
 
 
+
 def getContactType(cur) -> dict[int, str]:
     
     sql =   '''
@@ -30,7 +31,7 @@ def getPersonRole(cur) -> dict[int, tuple]:
 
     return result
 
-def getOrgRole_person(cur, personID: int) -> list[tuple]:
+def get_personOrg_has_Person(cur, personID: int) -> list[tuple]:
 
     sql =   '''
             SELECT orgID, roleID FROM Org_has_Person
@@ -42,7 +43,7 @@ def getOrgRole_person(cur, personID: int) -> list[tuple]:
 
     return output
 
-def getOrg_has_PersonRole(cur) -> dict[int, tuple]:
+def getPersonRole_in_Org(cur) -> dict[int, tuple]:
 
     sql =   '''
             SELECT * FROM PersonRole_in_Org;
@@ -56,3 +57,72 @@ def getOrg_has_PersonRole(cur) -> dict[int, tuple]:
         result[roleID] = (role, description)
 
     return result
+
+def getOrgType(cur) -> dict[int, tuple]:
+
+    sql =   '''
+            SELECT * FROM OrgType;
+            '''
+    cur.execute(sql)
+    output = cur.fetchall()
+
+    result = {}
+    for line in output:
+        (orgTypeID, orgType, description) = line
+        result[orgTypeID] = (orgType, description)
+
+    return result
+
+def getDesignation(cur) -> dict[int, tuple]:
+
+    sql =   '''
+            SELECT * FROM Designation;
+            '''
+    cur.execute(sql)
+    output = cur.fetchall()
+
+    result = {}
+    for line in output:
+        (desID, desName, description) = line
+        result[desID] = (desName, description)
+
+    return result
+
+def getSupplier(cur) -> dict[int, tuple]:
+    sql =   '''
+            SELECT * FROM SupplierSpecialty;
+            '''
+    cur.execute(sql)
+    output = cur.fetchall()
+
+    result = {}
+    for line in output:
+        (specID, specName, description) = line
+        result[specID] = (specName, description)
+
+    return result
+
+def getContractor(cur) -> dict[int, tuple]:
+    sql =   '''
+            SELECT * FROM ContractorSpecialty;
+            '''
+    cur.execute(sql)
+    output = cur.fetchall()
+
+    result = {}
+    for line in output:
+        (specID, specName, description) = line
+        result[specID] = (specName, description)
+
+    return result
+
+def get_orgOrg_has_Person(cur, orgID: int) -> list[tuple]:
+
+    sql =   '''
+            SELECT personID, roleID FROM Org_has_Person
+            Where orgID = %s;
+            '''
+    cur.execute(sql, (orgID,))
+    output = cur.fetchall()
+
+    return output
