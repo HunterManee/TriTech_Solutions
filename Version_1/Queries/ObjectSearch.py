@@ -1,21 +1,62 @@
 import Displays.SelectDisplay   as Select
 from Objects.Person             import Person
 from Objects.Organization       import Organization
+from Objects.Building           import Building
 
 # PERSON
+def getPerson_byRole(cur) -> Person:
+    name = input("Enter Name of Role => ")
+    sql =   '''
+            SELECT		DISTINCT Person.personID, role
+            FROM		Person
+            INNER JOIN	Person_has_Role	ON Person_has_Role.personID = Person.personID
+            INNER JOIN	PersonRole		ON PersonRole.roleID = Person_has_Role.roleID
+            WHERE		role LIKE %s
+
+            UNION ALL
+
+            SELECT		DISTINCT Person.personID, role
+            FROM		Person
+            INNER JOIN	Org_has_Person		ON Org_has_Person.personID = Person.personID
+            INNER JOIN	OrganizationRole	ON OrganizationRole.roleID = Org_has_Person.roleID
+            WHERE		role LIKE %s;
+            '''
+    cur.execute(sql, (f"%{name}%", f"%{name}%"))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getPerson_byID(cur, output[0][0])
+    return Select.Person_byRole(cur, output)
+
+def getPerson_byOrganization(cur) -> Person:
+	name = input("Enter Organization's Name => ")
+	sql =	'''
+			SELECT		DISTINCT Person.personID, orgName
+			FROM		Organization 	
+			INNER JOIN	Org_has_Person	ON Org_has_Person.orgID = Organization.orgID
+			INNER JOIN	Person ON Person.personID = Org_has_Person.personID
+			WHERE		orgName LIKE %s;
+			'''
+	cur.execute(sql, (f"%{name}%",))
+	output = cur.fetchall()
+	
+	if len(output) == 0: return None
+	if len(output) == 1: return getPerson_byID(cur, output[0][0])
+	return Select.Person_byOrg(cur, output)
+    
 
 def getPerson_byContact(cur) -> Person:
-    contact = input("Enter Person's Contact => ")
-    sql =   '''
-            SELECT personID 
-            FROM Person_has_Contact
-            WHERE contact = %s;
-            '''
-    cur.execute(sql, (contact, ))
-    output = cur.fetchone()
-    if output is None: return None
-    (personID,) = output
-    return getPerson_byID(cur, personID)
+	contact = input("Enter Person's Contact => ")
+	sql =   '''
+			SELECT personID 
+			FROM Person_has_Contact
+			WHERE contact = %s;
+			'''
+	cur.execute(sql, (contact, ))
+	output = cur.fetchone()
+	if output is None: return None
+	(personID,) = output
+	return getPerson_byID(cur, personID)
 
 
 def getPerson_byName(cur) -> Person:
@@ -34,7 +75,7 @@ def getPerson_byName(cur) -> Person:
 
     if len(output) == 0: return None
     if len(output) == 1: return getPerson_byID(cur, output[0][0])
-    return Select.selectPerson(cur, output)
+    return Select.Person_byName(cur, output)
 
 
 def getPerson_byID(cur, personID: int = None) -> Person:
@@ -46,7 +87,7 @@ def getPerson_byID(cur, personID: int = None) -> Person:
     sql =   '''
             SELECT firstName, lastName, street, city, state, zip
             FROM Person
-            WHERE personID = %s
+            WHERE personID = %s;
             '''
     cur.execute(sql, (personID,))
     output = cur.fetchone()
@@ -103,6 +144,69 @@ def __personOrg_has_Person(cur, person: Person) -> None:
         person.populateOrg_has_Person(line)
 
 #ORGANIZATION
+def getOrgnaization_byDesignation(cur) -> Organization:
+    desName = input("Enter Name of Desingation => ")
+    sql =   '''
+            SELECT 		DISTINCT Organization.orgID, desName
+            FROM		Organization
+            INNER JOIN	Org_has_Designation	ON Org_has_Designation.orgID = Organization.orgID
+            INNER JOIN	Designation			ON Designation.desID = Org_has_Designation.desID
+            WHERE		desName LIKE %s; 
+            '''
+    cur.execute(sql, (f'%{desName}%',))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getOrganization_byID(cur, output[0][0])
+    return Select.Organization_byDesingation(cur, output)
+
+def getOrganization_bySpecialty(cur) -> Organization:
+    specName = input("Enter Name of Specialty => ")
+    sql =   '''
+            SELECT		DISTINCT Organization.orgID, specName
+            FROM		Organization
+            INNER JOIN	Org_has_Contractor	ON Org_has_Contractor.orgID = Organization.orgID
+            INNER JOIN	ContractorSpecialty	ON ContractorSpecialty.specID = Org_has_Contractor.specID
+            WHERE		specName LIKE %s
+
+            UNION ALL
+
+            SELECT		DISTINCT Organization.orgID, specName
+            FROM		Organization
+            INNER JOIN	Org_has_Supplier	ON Org_has_Supplier.orgID = Organization.orgID
+            INNER JOIN	SupplierSpecialty	ON SupplierSpecialty.specID = Org_has_Supplier.specID
+            WHERE		specName LIKE %s;  
+            '''
+    cur.execute(sql, (f"%{specName}%", f"%{specName}%"))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getOrganization_byID(cur, output[0][0])
+    return Select.Organization_bySpecName(cur, output)
+
+def getOrganization_byLocation(cur) -> Organization:
+    search = input("Enter Street, City, State, or Zip => ")
+    sql =   '''
+            SELECT  orgID,
+                    CONCAT_WS(' ', street, city, state, zip) AS Location
+            FROM    Organization
+            WHERE (
+                    street LIKE %s
+                OR  city   LIKE %s
+                OR  state  LIKE %s
+                OR  zip    LIKE %s
+            )
+            AND COALESCE(street, city, state, zip) IS NOT NULL
+            ORDER BY state ASC,
+                    city ASC,
+                    street ASC;
+            '''
+    cur.execute(sql, (f"%{search}%", f"%{search}%", f"%{search}%", f"%{search}%"))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getOrganization_byID(cur, output[0][0])
+    return Select.Organization_byLocation(cur, output)
 
 def getOrganization_byContact(cur) -> Organization:
     contact = input("Enter Organization's Contact: ")
@@ -129,7 +233,7 @@ def getOrganization_byName(cur) -> Organization:
 
     if len(output) == 0: return None
     if len(output) == 1: return getOrganization_byID(cur, output[0][0])
-    return Select.selectOrganization(cur, output)
+    return Select.Organization_byName(cur, output)
 
 
 def getOrganization_byID(cur, orgID: int = None) -> Organization:
@@ -244,3 +348,10 @@ def __orgOrg_has_Person(cur, org: Organization):
 
     for line in output:
         org.populateOrg_has_Person(line)
+
+# BUILDING
+def getBuilding_byName(cur) -> Building:
+    return None
+
+def getBuilding_byID(cur, buldingID: int = None) -> Building:
+    return None

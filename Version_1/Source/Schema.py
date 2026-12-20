@@ -19,8 +19,8 @@ def command5() -> str:
   personID INT NOT NULL AUTO_INCREMENT,
   firstName VARCHAR(45) NOT NULL,
   lastName VARCHAR(45) NOT NULL,
-  street VARCHAR(45) NULL,
-  city VARCHAR(45) NULL,
+  street VARCHAR(100) NULL,
+  city VARCHAR(50) NULL,
   state VARCHAR(2) NULL,
   zip VARCHAR(10) NULL,
   PRIMARY KEY (personID)
@@ -46,7 +46,7 @@ def command8() -> str:
 def command9() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Person_has_Contact` (
   personID INT NOT NULL,
-  contact VARCHAR(25) NOT NULL,
+  contact VARCHAR(45) NOT NULL,
   contactTypeID INT NOT NULL,
   PRIMARY KEY (personID, contact),
   FOREIGN KEY (personID)
@@ -77,6 +77,10 @@ def command13() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Building` (
   buildingID INT NOT NULL AUTO_INCREMENT,
   buildName VARCHAR(45) NOT NULL,
+  street VARCHAR(100) NOT NULL,
+  city VARCHAR(50) NOT NULL,
+  state VARCHAR(2) NOT NULL,
+  zip VARCHAR(10) NOT NULL,
   PRIMARY KEY (buildingID)
 );"""
 
@@ -105,8 +109,8 @@ def command17() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Organization` (
   orgID INT NOT NULL AUTO_INCREMENT,
   orgName VARCHAR(45) NOT NULL,
-  street VARCHAR(45) NULL,
-  city VARCHAR(45) NULL,
+  street VARCHAR(100) NULL,
+  city VARCHAR(50) NULL,
   state VARCHAR(2) NULL,
   zip VARCHAR(10) NULL,
   PRIMARY KEY (orgID)
@@ -137,7 +141,7 @@ def command20() -> str:
 def command21() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Contact` (
   orgID INT NOT NULL,
-  contact VARCHAR(25) NOT NULL,
+  contact VARCHAR(45) NOT NULL,
   contactTypeID INT NOT NULL,
   PRIMARY KEY (orgID, contact),
   FOREIGN KEY (orgID)
@@ -190,11 +194,11 @@ def command27() -> str:
 
 
 def command28() -> str:
-    return """DROP TABLE IF EXISTS `southworks`.`PersonRole_in_Org`;"""
+    return """DROP TABLE IF EXISTS `southworks`.`OrganizationRole`;"""
 
 
 def command29() -> str:
-    return """CREATE TABLE IF NOT EXISTS `southworks`.`PersonRole_in_Org` (
+    return """CREATE TABLE IF NOT EXISTS `southworks`.`OrganizationRole` (
   roleID INT NOT NULL AUTO_INCREMENT,
   role VARCHAR(45) NOT NULL,
   description VARCHAR(45) NULL,
@@ -217,7 +221,7 @@ def command31() -> str:
   FOREIGN KEY (personID)
     REFERENCES `southworks`.`Person` (personID),
   FOREIGN KEY (roleID)
-    REFERENCES `southworks`.`PersonRole_in_Org` (roleID)
+    REFERENCES `southworks`.`OrganizationRole` (roleID)
 );"""
 
 

@@ -2,7 +2,8 @@
 from mysql.connector import connect, Error
 import env
 import Source.Schema        as Schema
-import Source.SmallDataSet  as Small
+import Source.SmallDataSet_Claude   as ClaudeTest
+import Source.SmallDataSet_Chat     as ChatTest
 import Displays.Display     as Display
 
 def get_connection():
@@ -40,7 +41,8 @@ def execute_installation(cur) -> bool:
         print("Data Selection")
         print('-' * 30)
         print(f'{"1:":3}{"Empty Set":20}')
-        print(f'{"2:":3}{"Small Set":20}')
+        print(f'{"2:":3}{"Small Chat Test":20}')
+        print(f'{"3:":3}{"Small Claude Test":20}')
         print()
         print(f'{"c:":3}{"Cancel":20}')
         print()
@@ -51,8 +53,14 @@ def execute_installation(cur) -> bool:
 def installEmptySet(cur) -> bool:
     return True
 
-def installSmallSet(cur) -> bool:
-    for command in list(Small.commands.values()):
+def installChatTest(cur) -> bool:
+    for command in list(ChatTest.commands.values()):
+        sql = command()
+        cur.execute(sql)
+    return True    
+
+def installClaudeTest(cur) -> bool:
+    for command in list(ClaudeTest.commands.values()):
           sql = command()
           cur.execute(sql)
     return True
@@ -63,7 +71,8 @@ def cancelInstallation(cur) -> bool:
 
 DataSelection = {
     '1' : installEmptySet,
-    '2' : installSmallSet,
+    '2' : installChatTest,
+    '3' : installClaudeTest,
     'c' : cancelInstallation
 }
 

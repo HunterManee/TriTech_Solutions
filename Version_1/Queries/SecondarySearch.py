@@ -1,7 +1,7 @@
 
 
 
-def getContactType(cur) -> dict[int, str]:
+def ContactType(cur) -> dict[int, str]:
     
     sql =   '''
             SELECT * FROM ContactType;
@@ -16,7 +16,7 @@ def getContactType(cur) -> dict[int, str]:
 
     return result
 
-def getPersonRole(cur) -> dict[int, tuple]:
+def PersonRole(cur) -> dict[int, tuple]:
 
     sql =   '''
             SELECT * FROM PersonRole;
@@ -31,7 +31,7 @@ def getPersonRole(cur) -> dict[int, tuple]:
 
     return result
 
-def get_personOrg_has_Person(cur, personID: int) -> list[tuple]:
+def personOrg_has_Person(cur, personID: int) -> list[tuple]:
 
     sql =   '''
             SELECT orgID, roleID FROM Org_has_Person
@@ -43,10 +43,10 @@ def get_personOrg_has_Person(cur, personID: int) -> list[tuple]:
 
     return output
 
-def getPersonRole_in_Org(cur) -> dict[int, tuple]:
+def OrganizationRole(cur) -> dict[int, tuple]:
 
     sql =   '''
-            SELECT * FROM PersonRole_in_Org;
+            SELECT * FROM OrganizationRole;
             '''
     cur.execute(sql)
     output = cur.fetchall()
@@ -58,7 +58,7 @@ def getPersonRole_in_Org(cur) -> dict[int, tuple]:
 
     return result
 
-def getOrgType(cur) -> dict[int, tuple]:
+def OrgType(cur) -> dict[int, tuple]:
 
     sql =   '''
             SELECT * FROM OrgType;
@@ -73,7 +73,7 @@ def getOrgType(cur) -> dict[int, tuple]:
 
     return result
 
-def getDesignation(cur) -> dict[int, tuple]:
+def Designation(cur) -> dict[int, tuple]:
 
     sql =   '''
             SELECT * FROM Designation;
@@ -88,7 +88,7 @@ def getDesignation(cur) -> dict[int, tuple]:
 
     return result
 
-def getSupplier(cur) -> dict[int, tuple]:
+def Supplier(cur) -> dict[int, tuple]:
     sql =   '''
             SELECT * FROM SupplierSpecialty;
             '''
@@ -102,7 +102,7 @@ def getSupplier(cur) -> dict[int, tuple]:
 
     return result
 
-def getContractor(cur) -> dict[int, tuple]:
+def Contractor(cur) -> dict[int, tuple]:
     sql =   '''
             SELECT * FROM ContractorSpecialty;
             '''
@@ -116,7 +116,7 @@ def getContractor(cur) -> dict[int, tuple]:
 
     return result
 
-def get_orgOrg_has_Person(cur, orgID: int) -> list[tuple]:
+def orgOrg_has_Person(cur, orgID: int) -> list[tuple]:
 
     sql =   '''
             SELECT personID, roleID FROM Org_has_Person

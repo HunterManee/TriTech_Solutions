@@ -1,6 +1,6 @@
 from mysql.connector import connect, Error
 import env
-import Queries.TypeSearch as Type
+import Queries.SecondarySearch as Type
 import Queries.ObjectSearch as Object
 
 def get_connection():

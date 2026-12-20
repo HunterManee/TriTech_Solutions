@@ -2,8 +2,8 @@
 class Organization:
     def __init__(self, toCopy = None):
         # Person Table
-        self.__orgID:       int     = 0
-        self.__orgName:     str     = ""
+        self.__orgID:       int         = 0
+        self.__orgName:     str         = ""
         self.__location:    tuple       = ()    #(street: str, city: str, state: str, zip: str)
 
         #Intersection Tables
@@ -12,7 +12,7 @@ class Organization:
         self.__designation: list[int]   = []    #[desID: int]                           * Org_has_Designation
         self.__supplier:    list[int]   = []    #[specID: int]                          * ORg_has_Supplier
         self.__contractor:  list[int]   = []    #[specID: int]                          * Org_has_Contractor
-        self.__perRole:     list[tuple] = []    #[(personID: int, roleID: int)]         * Org_has_Person
+        self.__orgRole:     list[tuple] = []    #[(personID: int, roleID: int)]         * Org_has_Person
 
 
         # Copy constructor functionality
@@ -20,6 +20,13 @@ class Organization:
             self.__orgID        = toCopy.getOrgID()
             self.__orgName      = toCopy.getOrgName()
             self.__location     = toCopy.getLocation()
+
+            self.__contact      = toCopy.getContact()
+            self.__orgType      = toCopy.getOrgType()
+            self.__designation  = toCopy.getDesignation()
+            self.__supplier     = toCopy.getSupplier()
+            self.__contractor   = toCopy.getContractor()
+            self.__orgRole      = toCopy.getPersonRole()
 
 
 # ORG ID
@@ -134,19 +141,19 @@ class Organization:
         if specID not in self.__contractor: return None
         self.__contractor.remove(specID)
 
-# PERSON ROLE
-    def getPersonRole(self) -> list[tuple]:
+# ORGANIZATION ROLE
+    def getOrgRole(self) -> list[tuple]:
         ''' return => [(personID: int, roleID: int)] '''
         newList = []
-        for data in self.__perRole:
+        for data in self.__orgRole:
             newList.append(data)
         return newList
-    def addPersonRole(self, data: tuple) -> None:
-        if data in self.__perRole: return
-        self.__perRole.append(data)
-    def removePersonRole(self, data: tuple) -> None:
-        if data not in self.__perRole: return
-        self.__perRole.remove(data)        
+    def addOrgRole(self, data: tuple) -> None:
+        if data in self.__orgRole: return
+        self.__orgRole.append(data)
+    def removeOrgRole(self, data: tuple) -> None:
+        if data not in self.__orgRole: return
+        self.__orgRole.remove(data)        
 
 # POPULATE
     def populateOrg(self, data: tuple) -> None:
@@ -183,10 +190,9 @@ class Organization:
 
     def populateOrg_has_Person(self, data: tuple) -> None:
         ''' data => (personID: int, roleID: int) '''
-        self.addPersonRole(data)
+        self.addOrgRole(data)
 
-    
-    
+
 # PROCESS
 
 #VALIDATE

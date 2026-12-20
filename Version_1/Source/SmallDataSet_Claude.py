@@ -44,11 +44,11 @@ VALUES
 
 
 def command5():
-    return """INSERT INTO `southworks`.`Building` (buildName)
+    return """INSERT INTO `southworks`.`Building` (buildName, street, city, state, zip)
 VALUES
-  ('Main Hall'),
-  ('Foundry Annex'),
-  ('Riverside Warehouse');"""
+  ('Main Hall', '100 South Main St', 'Fall River', 'MA', '02721'),
+  ('Foundry Annex', '45 Foundry St', 'Fall River', 'MA', '02720'),
+  ('Riverside Warehouse', '8 Water St', 'Fall River', 'MA', '02721');"""
 
 
 def command6():
@@ -132,7 +132,7 @@ VALUES
 
 
 def command13():
-    return """INSERT INTO `southworks`.`PersonRole_in_Org` (role, description)
+    return """INSERT INTO `southworks`.`OrganizationRole` (role, description)
 VALUES
   ('Owner', 'Owns the organization'),
   ('Primary Contact', 'Main point of contact'),
@@ -190,9 +190,15 @@ def command18():
     return """INSERT INTO `southworks`.`Org_has_Designation` (orgID, desID)
 VALUES
   (1, 2),
+  (1, 3),
+  (2, 2),
   (4, 1),
+  (4, 2),
   (5, 2),
+  (5, 3),
   (6, 1),
+  (6, 3),
+  (7, 1),
   (7, 2);"""
 
 
@@ -216,6 +222,7 @@ def command21():
     return """INSERT INTO `southworks`.`Org_has_Contractor` (orgID, specID)
 VALUES
   (4, 1),
+  (4, 3),
   (5, 2),
   (5, 3);"""
 
@@ -224,34 +231,36 @@ def command22():
     return """INSERT INTO `southworks`.`Org_has_Supplier` (orgID, specID)
 VALUES
   (6, 1),
+  (6, 2),
   (6, 3),
+  (7, 1),
   (7, 2);"""
 
-def command23() -> str:    
+def command23() -> str:
     return "COMMIT;"
 
 commands = {
-    1 : command1,
-    2 : command2,
-    3 : command3,
-    4 : command4,
-    5 : command5,
-    6 : command6,
-    7 : command7,
-    8 : command8,
-    9 : command9,
-    10 : command10,
-    11 : command11,
-    12 : command12,
-    13 : command13,
-    14 : command14,
-    15 : command15,
-    16 : command16,
-    17 : command17,
-    18 : command18,
-    19 : command19,
-    20 : command20,
-    21 : command21,
-    22 : command22,
-    23 : command23
+    1: command1,
+    2: command2,
+    3: command3,
+    4: command4,
+    5: command5,
+    6: command6,
+    7: command7,
+    8: command8,
+    9: command9,
+    10: command10,
+    11: command11,
+    12: command12,
+    13: command13,
+    14: command14,
+    15: command15,
+    16: command16,
+    17: command17,
+    18: command18,
+    19: command19,
+    20: command20,
+    21: command21,
+    22: command22,
+    23: command23
 }
