@@ -350,8 +350,109 @@ def __orgOrg_has_Person(cur, org: Organization):
         org.populateOrg_has_Person(line)
 
 # BUILDING
-def getBuilding_byName(cur) -> Building:
-    return None
+def getUnit_byStatus(cur) -> Building:
+	status = input("Enter Unit Status => ")
+	sql =	'''
+			SELECT 		Building.buildingID, buildingName, unit, 
+						squareFeet, spaceTypeID, BuildingSpace.statusID
+			FROM 		BuildingSpace
+			INNER JOIN	Building ON Building.buildingID = BuildingSpace.buildingID
+			INNER JOIN	SpaceStatus ON SpaceStatus.statusID = BuildingSpace.statusID
+			WHERE		statusName LIKE %s;
+			'''
+	cur.execute(sql, (f'%{status}%',))
+	output = cur.fetchall()
 
-def getBuilding_byID(cur, buldingID: int = None) -> Building:
-    return None
+	if len(output) == 0: return None
+	if len(output) == 1: return getBuilding_byID(cur, output[0][0])
+	return Select.Unit__byStatus(cur, output)
+
+def getUnit_byType(cur) -> Building:
+    type = input("Enter Unit Type => ")
+    sql =   '''
+            SELECT  Building.buildingID, buildingName, unit, 
+                    squareFeet, BuildingSpace.spaceTypeID, statusID
+            FROM 	BuildingSpace
+            INNER JOIN	Building ON Building.buildingID = BuildingSpace.buildingID
+            INNER JOIN	SpaceType ON SpaceType.spaceTypeID = BuildingSpace.spaceTypeID
+            WHERE	typeName LIKE %s;
+            '''
+    cur.execute(sql, (f'%{type}%',))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getBuilding_byID(cur, output[0][0])
+    return Select.Unit__byType(cur, output)
+
+def getUnit_bySize(cur) -> Building:
+    size = input("Enter Minimum Unit Size in Square Feet => ")
+    if not size.isdigit(): return None
+    else: size = int(size)
+
+    sql =   '''
+            SELECT  Building.buildingID, buildingName, unit, 
+            	    squareFeet, spaceTypeID, statusID
+            FROM 	BuildingSpace
+            INNER JOIN	Building ON Building.buildingID = BuildingSpace.buildingID
+            WHERE	squareFeet >= %s;
+            '''
+
+    cur.execute(sql, (size,))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getBuilding_byID(cur, output[0][0])
+    return Select.Unit_bySize(cur, output)
+
+def getBuilding_byName(cur) -> Building:
+    name = input("Enter Building Name => ")
+    sql =   '''
+            SELECT  buildingID, buildingName
+            FROM    Building
+            WHERE   buildingName LIKE %s;
+            '''
+
+    cur.execute(sql, (f'%{name}%',))
+    output = cur.fetchall()
+
+    if len(output) == 0: return None
+    if len(output) == 1: return getBuilding_byID(output[0][0])
+    return Select.Building_byName(cur, output)
+
+
+def getBuilding_byID(cur, buildingID: int = None) -> Building:
+    if buildingID is None:
+        buildingID = input("Enter Building ID => ")
+        if not buildingID.isdigit(): return None
+        else: int(buildingID)
+        
+    sql =   '''
+            SELECT		buildingName, street, city, state, zip
+            FROM		Building
+            WHERE		buildingID = %s;
+            '''
+
+    cur.execute(sql, (buildingID, ))
+    output = cur.fetchone()
+    if output is None: return None
+
+    building = Building()
+    building.setBuildingID(buildingID)
+    building.populateBuilding(output)
+
+    __BuildingSpace(cur, building)
+
+    return building
+
+def __BuildingSpace(cur, building: Building) -> None:
+	buildingID = building.getBuildingID()
+	sql =	'''
+			SELECT		unit, squareFeet, spaceTypeID, statusID
+			FROM		BuildingSpace
+			WHERE		buildingID = %s;
+			'''
+	cur.execute(sql, (buildingID, ))
+	output = cur.fetchall()
+
+	for line in output:
+         building.populateUnit(line)

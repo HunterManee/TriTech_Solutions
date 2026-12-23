@@ -9,10 +9,10 @@ def displayHome(cur) -> bool:
     while(running):
         clearDisplay()
         print("Welcome Home")
-        print('-' * 40)
+        print('=' * 60)
         print(f'{"1:":3}{"Search Records":20}')
         print(f'{"2:":3}{"Add Record":20}')
-        print('-' * 40)
+        print('=' * 60)
         print(f'{"c:":3}{"Close Application":20}')
         print()
         command = input("Enter Command => ")

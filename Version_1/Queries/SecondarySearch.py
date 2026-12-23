@@ -126,3 +126,31 @@ def orgOrg_has_Person(cur, orgID: int) -> list[tuple]:
     output = cur.fetchall()
 
     return output
+
+def SpaceType(cur) -> dict[int, str]:
+    sql =   '''
+            SELECT * FROM SpaceType;
+            '''
+    cur.execute(sql)
+    output = cur.fetchall()
+
+    result = {}
+    for line in output:
+        (spaceTypeID, typeName) = line
+        result[spaceTypeID] = typeName
+
+    return result
+
+def SpaceStatus(cur) -> dict[int, str]:
+    sql =   '''
+            SELECT * FROM SpaceStatus;
+            '''
+    cur.execute(sql)
+    output = cur.fetchall()
+
+    result = {}
+    for line in output:
+        (statusID, status) = line
+        result[statusID] = status
+
+    return result

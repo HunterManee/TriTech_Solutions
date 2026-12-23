@@ -44,7 +44,7 @@ VALUES
 
 
 def command5():
-    return """INSERT INTO `southworks`.`Building` (buildName, street, city, state, zip)
+    return """INSERT INTO `southworks`.`Building` (buildingName, street, city, state, zip)
 VALUES
   ('Main Hall', '100 South Main St', 'Fall River', 'MA', '02721'),
   ('Foundry Annex', '45 Foundry St', 'Fall River', 'MA', '02720'),
@@ -52,19 +52,35 @@ VALUES
 
 
 def command6():
-    return """INSERT INTO `southworks`.`BuildingSpace` (buildingID, unit, squareFeet)
+    return """INSERT INTO `southworks`.`SpaceStatus` (status)
 VALUES
-  (1, '101', 1200),
-  (1, '102', 800),
-  (1, '201', 1500),
-  (2, 'A', 2000),
-  (2, 'B', 950),
-  (3, '1', 3000),
-  (3, '2', 2200),
-  (3, '3', NULL);"""
+  ('Available'),
+  ('Leased'),
+  ('Under Maintenance');"""
 
 
 def command7():
+    return """INSERT INTO `southworks`.`SpaceType` (typeName)
+VALUES
+  ('Office'),
+  ('Retail'),
+  ('Warehouse');"""
+
+
+def command8():
+    return """INSERT INTO `southworks`.`BuildingSpace` (buildingID, unit, squareFeet, statusID, spaceTypeID)
+VALUES
+  (1, '101', 1200, 2, 2),
+  (1, '102', 800, 2, 2),
+  (1, '201', 1500, 1, 1),
+  (2, 'A', 2000, 1, 1),
+  (2, 'B', 950, 1, 1),
+  (3, '1', 3000, 2, 3),
+  (3, '2', 2200, 1, 3),
+  (3, '3', NULL, 3, 3);"""
+
+
+def command9():
     return """INSERT INTO `southworks`.`Organization` (orgName, street, city, state, zip)
 VALUES
   ('Harbor Coffee Co.', '101 Water St', 'Fall River', 'MA', '02720'),
@@ -76,7 +92,7 @@ VALUES
   ('Greenline Cleaning Supply', '9 Depot St', 'Somerset', 'MA', '02726');"""
 
 
-def command8():
+def command10():
     return """INSERT INTO `southworks`.`Lease` (leaseStart, leaseEnd, rent, orgID)
 VALUES
   ('2025-01-01', '2027-12-31', 2400.0, 1),
@@ -86,7 +102,7 @@ VALUES
   ('2025-09-01', '2026-08-31', 2750.0, 3);"""
 
 
-def command9():
+def command11():
     return """INSERT INTO `southworks`.`Org_has_Contact` (orgID, contact, contactTypeID)
 VALUES
   (1, '508-555-0201', 1),
@@ -101,7 +117,7 @@ VALUES
   (7, '508-555-0207', 1);"""
 
 
-def command10():
+def command12():
     return """INSERT INTO `southworks`.`OrgType` (orgType, description)
 VALUES
   ('Tenant', 'Leases space in a building'),
@@ -109,7 +125,7 @@ VALUES
   ('Supplier', 'Provides goods');"""
 
 
-def command11():
+def command13():
     return """INSERT INTO `southworks`.`Designation` (desName, description)
 VALUES
   ('Preferred Vendor', 'Approved first-choice vendor'),
@@ -117,7 +133,7 @@ VALUES
   ('Minority-Owned', 'Minority-owned business');"""
 
 
-def command12():
+def command14():
     return """INSERT INTO `southworks`.`Person_has_Role` (personID, roleID)
 VALUES
   (1, 1),
@@ -131,7 +147,7 @@ VALUES
   (8, 3);"""
 
 
-def command13():
+def command15():
     return """INSERT INTO `southworks`.`OrganizationRole` (role, description)
 VALUES
   ('Owner', 'Owns the organization'),
@@ -139,7 +155,7 @@ VALUES
   ('Billing Contact', 'Receives invoices');"""
 
 
-def command14():
+def command16():
     return """INSERT INTO `southworks`.`Org_has_Person` (orgID, personID, roleID)
 VALUES
   (1, 2, 1),
@@ -153,7 +169,7 @@ VALUES
   (7, 5, 2);"""
 
 
-def command15():
+def command17():
     return """INSERT INTO `southworks`.`LeasedSpace` (leaseID, spaceID)
 VALUES
   (1, 1),
@@ -164,7 +180,7 @@ VALUES
   (5, 5);"""
 
 
-def command16():
+def command18():
     return """INSERT INTO `southworks`.`Person_has_Lease` (personID, leaseID)
 VALUES
   (2, 1),
@@ -174,7 +190,7 @@ VALUES
   (7, 5);"""
 
 
-def command17():
+def command19():
     return """INSERT INTO `southworks`.`Org_has_Type` (orgID, orgTypeID)
 VALUES
   (1, 1),
@@ -186,7 +202,7 @@ VALUES
   (7, 3);"""
 
 
-def command18():
+def command20():
     return """INSERT INTO `southworks`.`Org_has_Designation` (orgID, desID)
 VALUES
   (1, 2),
@@ -202,7 +218,7 @@ VALUES
   (7, 2);"""
 
 
-def command19():
+def command21():
     return """INSERT INTO `southworks`.`SupplierSpecialty` (specName, description)
 VALUES
   ('Office Supplies', 'Paper, toner, furniture'),
@@ -210,7 +226,7 @@ VALUES
   ('Building Materials', 'Lumber, fixtures, hardware');"""
 
 
-def command20():
+def command22():
     return """INSERT INTO `southworks`.`ContractorSpecialty` (specName, description)
 VALUES
   ('Electrical', 'Wiring and lighting'),
@@ -218,7 +234,7 @@ VALUES
   ('HVAC', 'Heating and cooling');"""
 
 
-def command21():
+def command23():
     return """INSERT INTO `southworks`.`Org_has_Contractor` (orgID, specID)
 VALUES
   (4, 1),
@@ -227,7 +243,7 @@ VALUES
   (5, 3);"""
 
 
-def command22():
+def command24():
     return """INSERT INTO `southworks`.`Org_has_Supplier` (orgID, specID)
 VALUES
   (6, 1),
@@ -236,7 +252,8 @@ VALUES
   (7, 1),
   (7, 2);"""
 
-def command23() -> str:
+
+def command25() -> str:
     return "COMMIT;"
 
 commands = {
@@ -262,5 +279,7 @@ commands = {
     20: command20,
     21: command21,
     22: command22,
-    23: command23
+    23: command23,
+    24: command24,
+    25: command25
 }

@@ -7,12 +7,12 @@ def searchRecords(cur) -> bool:
     while(True):
         Display.clearDisplay()
         print("Search Records")
-        print("-" * 40)
+        print("=" * 60)
         print("1: People")
         print("2: Organizations")
         print("3: Buildings")
         print("4: Leases")
-        print("-" * 40)
+        print("=" * 60)
         print("c: Cancel")
         print()
         command = input("Enter Command => ")
@@ -24,13 +24,13 @@ def searchPerson(cur) -> None:
     while(True):
         Display.clearDisplay()
         print("People")
-        print("-" * 40)
+        print("=" * 60)
         print("1: ID")
         print("2: Name")
         print("3: Contact")
         print("4: Organization")    
         print("5: Role")       
-        print("-" * 40)
+        print("=" * 60)
         print("c: Cancel")
         print()
         command = input("Enter Command => ")
@@ -61,14 +61,14 @@ def searchOrganization(cur) -> None:
     while(True):
         Display.clearDisplay()
         print("Organization")
-        print("-" * 40)
+        print("=" * 60)
         print("1: ID")
         print("2: Name")
         print("3: Contact")
         print("4: Location")        
         print("5: Specialty")       
-        print("6: Designation")     #NEW
-        print("-" * 40)
+        print("6: Designation")
+        print("=" * 60)
         print("c: Cancel")
         print()
         command = input("Enter Command => ")
@@ -102,27 +102,42 @@ def searchBuilding(cur) -> None:
     while(True):
         Display.clearDisplay()
         print("Building")
-        print("-" * 40)
+        print("=" * 60)
         print("1: ID")
         print("2: Name")
         print("3: Size")
-        print("4: Vacancies")
-        print("-" * 40)
+        print("4: Type")
+        print("5: Status")
+        print("=" * 60)
         print("c: Cancel")
         print()
         command  = input("Enter Command => ")
         if command == 'c': return None
-        if command not in queriesBuilding[command]: continue
+        if command not in queriesBuilding: continue
         building = queriesBuilding[command](cur)
         if building is None: continue
+
+        while(True):
+            Display.clearDisplay()
+            ObjectDisplay.displayBuilding(cur, building)
+            print("e: Edit")
+            print("r: Remove")
+            print("c: Cancel")
+            print()
+            command = input("Enter Command => ")
+            if command == 'c': break
 
 
 queriesBuilding = {
     '1': ObjectSearch.getBuilding_byID,
-    '2': ObjectSearch.getBuilding_byName
+    '2': ObjectSearch.getBuilding_byName,
+    '3': ObjectSearch.getUnit_bySize,
+    '4': ObjectSearch.getUnit_byType,
+    '5': ObjectSearch.getUnit_byStatus
 }
 
 optionsSearch = {
     '1' : searchPerson,
-    '2' : searchOrganization
+    '2' : searchOrganization,
+    '3' : searchBuilding
 }

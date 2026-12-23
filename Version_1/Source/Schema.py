@@ -46,7 +46,7 @@ def command8() -> str:
 def command9() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Person_has_Contact` (
   personID INT NOT NULL,
-  contact VARCHAR(45) NOT NULL,
+  contact VARCHAR(100) NOT NULL,
   contactTypeID INT NOT NULL,
   PRIMARY KEY (personID, contact),
   FOREIGN KEY (personID)
@@ -76,7 +76,7 @@ def command12() -> str:
 def command13() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Building` (
   buildingID INT NOT NULL AUTO_INCREMENT,
-  buildName VARCHAR(45) NOT NULL,
+  buildingName VARCHAR(45) NOT NULL,
   street VARCHAR(100) NOT NULL,
   city VARCHAR(50) NOT NULL,
   state VARCHAR(2) NOT NULL,
@@ -86,26 +86,55 @@ def command13() -> str:
 
 
 def command14() -> str:
-    return """DROP TABLE IF EXISTS `southworks`.`BuildingSpace`;"""
+    return """DROP TABLE IF EXISTS `southworks`.`SpaceStatus`;"""
 
 
 def command15() -> str:
-    return """CREATE TABLE IF NOT EXISTS `southworks`.`BuildingSpace` (
-  spaceID INT NOT NULL AUTO_INCREMENT,
-  buildingID INT NOT NULL,
-  unit VARCHAR(5) NOT NULL,
-  squareFeet INT NULL,
-  PRIMARY KEY (spaceID),
-  FOREIGN KEY (buildingID)
-    REFERENCES `southworks`.`Building` (buildingID)
+    return """CREATE TABLE IF NOT EXISTS `southworks`.`SpaceStatus` (
+  statusID INT NOT NULL AUTO_INCREMENT,
+  statusName VARCHAR(45) NOT NULL,
+  PRIMARY KEY (statusID)
 );"""
 
 
 def command16() -> str:
-    return """DROP TABLE IF EXISTS `southworks`.`Organization`;"""
+    return """DROP TABLE IF EXISTS `southworks`.`SpaceType`;"""
 
 
 def command17() -> str:
+    return """CREATE TABLE IF NOT EXISTS `southworks`.`SpaceType` (
+  spaceTypeID INT NOT NULL AUTO_INCREMENT,
+  typeName VARCHAR(45) NOT NULL,
+  PRIMARY KEY (spaceTypeID)
+);"""
+
+
+def command18() -> str:
+    return """DROP TABLE IF EXISTS `southworks`.`BuildingSpace`;"""
+
+
+def command19() -> str:
+    return """CREATE TABLE IF NOT EXISTS `southworks`.`BuildingSpace` (
+  buildingID INT NOT NULL,
+  unit VARCHAR(5) NOT NULL,
+  squareFeet INT NULL,
+  statusID INT NOT NULL,
+  spaceTypeID INT NOT NULL,
+  PRIMARY KEY (buildingID, unit),
+  FOREIGN KEY (buildingID)
+    REFERENCES `southworks`.`Building` (buildingID),
+  FOREIGN KEY (statusID)
+    REFERENCES `southworks`.`SpaceStatus` (statusID),
+  FOREIGN KEY (spaceTypeID)
+    REFERENCES `southworks`.`SpaceType` (spaceTypeID)
+);"""
+
+
+def command20() -> str:
+    return """DROP TABLE IF EXISTS `southworks`.`Organization`;"""
+
+
+def command21() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Organization` (
   orgID INT NOT NULL AUTO_INCREMENT,
   orgName VARCHAR(45) NOT NULL,
@@ -117,11 +146,11 @@ def command17() -> str:
 );"""
 
 
-def command18() -> str:
+def command22() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Lease`;"""
 
 
-def command19() -> str:
+def command23() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Lease` (
   leaseID INT NOT NULL AUTO_INCREMENT,
   leaseStart DATE NOT NULL,
@@ -134,14 +163,14 @@ def command19() -> str:
 );"""
 
 
-def command20() -> str:
+def command24() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Org_has_Contact`;"""
 
 
-def command21() -> str:
+def command25() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Contact` (
   orgID INT NOT NULL,
-  contact VARCHAR(45) NOT NULL,
+  contact VARCHAR(100) NOT NULL,
   contactTypeID INT NOT NULL,
   PRIMARY KEY (orgID, contact),
   FOREIGN KEY (orgID)
@@ -151,11 +180,11 @@ def command21() -> str:
 );"""
 
 
-def command22() -> str:
+def command26() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`OrgType`;"""
 
 
-def command23() -> str:
+def command27() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`OrgType` (
   orgTypeID INT NOT NULL AUTO_INCREMENT,
   orgType VARCHAR(45) NOT NULL,
@@ -164,11 +193,11 @@ def command23() -> str:
 );"""
 
 
-def command24() -> str:
+def command28() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Designation`;"""
 
 
-def command25() -> str:
+def command29() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Designation` (
   desID INT NOT NULL AUTO_INCREMENT,
   desName VARCHAR(45) NOT NULL,
@@ -177,11 +206,11 @@ def command25() -> str:
 );"""
 
 
-def command26() -> str:
+def command30() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Person_has_Role`;"""
 
 
-def command27() -> str:
+def command31() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Person_has_Role` (
   personID INT NOT NULL,
   roleID INT NOT NULL,
@@ -193,11 +222,11 @@ def command27() -> str:
 );"""
 
 
-def command28() -> str:
+def command32() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`OrganizationRole`;"""
 
 
-def command29() -> str:
+def command33() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`OrganizationRole` (
   roleID INT NOT NULL AUTO_INCREMENT,
   role VARCHAR(45) NOT NULL,
@@ -206,11 +235,11 @@ def command29() -> str:
 );"""
 
 
-def command30() -> str:
+def command34() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Org_has_Person`;"""
 
 
-def command31() -> str:
+def command35() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Person` (
   orgID INT NOT NULL,
   personID INT NOT NULL,
@@ -225,27 +254,28 @@ def command31() -> str:
 );"""
 
 
-def command32() -> str:
+def command36() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`LeasedSpace`;"""
 
 
-def command33() -> str:
+def command37() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`LeasedSpace` (
-  leaseID INT NOT NULL,
-  spaceID INT NOT NULL,
-  PRIMARY KEY (leaseID, spaceID),
-  FOREIGN KEY (leaseID)
-    REFERENCES `southworks`.`Lease` (leaseID),
-  FOREIGN KEY (spaceID)
-    REFERENCES `southworks`.`BuildingSpace` (spaceID)
+  `leaseID` INT NOT NULL,
+  `buildingID` INT NOT NULL,
+  `unit` VARCHAR(5) NOT NULL,
+  PRIMARY KEY (`leaseID`, `buildingID`, `unit`),
+  FOREIGN KEY (`leaseID`)
+    REFERENCES `southworks`.`Lease` (`leaseID`),
+  FOREIGN KEY (`buildingID` , `unit`)
+    REFERENCES `southworks`.`BuildingSpace` (`buildingID` , `unit`)
 );"""
 
 
-def command34() -> str:
+def command38() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Person_has_Lease`;"""
 
 
-def command35() -> str:
+def command39() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Person_has_Lease` (
   personID INT NOT NULL,
   leaseID INT NOT NULL,
@@ -257,11 +287,11 @@ def command35() -> str:
 );"""
 
 
-def command36() -> str:
+def command40() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Org_has_Type`;"""
 
 
-def command37() -> str:
+def command41() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Type` (
   orgID INT NOT NULL,
   orgTypeID INT NOT NULL,
@@ -273,11 +303,11 @@ def command37() -> str:
 );"""
 
 
-def command38() -> str:
+def command42() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Org_has_Designation`;"""
 
 
-def command39() -> str:
+def command43() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Designation` (
   orgID INT NOT NULL,
   desID INT NOT NULL,
@@ -289,11 +319,11 @@ def command39() -> str:
 );"""
 
 
-def command40() -> str:
+def command44() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`SupplierSpecialty`;"""
 
 
-def command41() -> str:
+def command45() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`SupplierSpecialty` (
   specID INT NOT NULL AUTO_INCREMENT,
   specName VARCHAR(45) NOT NULL,
@@ -302,11 +332,11 @@ def command41() -> str:
 );"""
 
 
-def command42() -> str:
+def command46() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`ContractorSpecialty`;"""
 
 
-def command43() -> str:
+def command47() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`ContractorSpecialty` (
   specID INT NOT NULL AUTO_INCREMENT,
   specName VARCHAR(45) NOT NULL,
@@ -315,11 +345,11 @@ def command43() -> str:
 );"""
 
 
-def command44() -> str:
+def command48() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Org_has_Contractor`;"""
 
 
-def command45() -> str:
+def command49() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Contractor` (
   orgID INT NOT NULL,
   specID INT NOT NULL,
@@ -331,11 +361,11 @@ def command45() -> str:
 );"""
 
 
-def command46() -> str:
+def command50() -> str:
     return """DROP TABLE IF EXISTS `southworks`.`Org_has_Supplier`;"""
 
 
-def command47() -> str:
+def command51() -> str:
     return """CREATE TABLE IF NOT EXISTS `southworks`.`Org_has_Supplier` (
   orgID INT NOT NULL,
   specID INT NOT NULL,
@@ -393,5 +423,9 @@ commands = {
     44 : command44,
     45 : command45,
     46 : command46,
-    47 : command47
+    47 : command47,
+    48 : command48,
+    49 : command49,
+    50 : command50,
+    51 : command51
 }

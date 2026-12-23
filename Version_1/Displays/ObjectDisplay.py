@@ -2,13 +2,14 @@ import Queries.ObjectSearch     as Object
 import Queries.SecondarySearch  as Secondary
 from Objects.Person             import Person
 from Objects.Organization       import Organization
+from Objects.Building           import Building
 
 def displayPerson(cur, person: Person, printOptions: tuple = None) -> None:
     if printOptions is None:
         printOptions = ("FullName", "Location", 
                         "Contact", "PersonRole", "OrgRole")
 
-    print("-" * 40)
+    print("=" * 60)
     if "FullName" in printOptions: 
         print("Full Name")
         print(f'   {"L->First:":30}{person.getFirstName()}')
@@ -42,7 +43,7 @@ def displayPerson(cur, person: Person, printOptions: tuple = None) -> None:
             org = Object.getOrganization_byID(cur, orgID)
             (role, description) = orgRole[roleID]
             print(f'   {"L->" + role + ":":30}{org.getOrgName()}')
-    print("-" * 40)
+    print("=" * 60)
 
 def displayOrganization(cur, org: Organization, printOptions: tuple = None) -> None:
     if printOptions is None:
@@ -50,7 +51,7 @@ def displayOrganization(cur, org: Organization, printOptions: tuple = None) -> N
                         "OrgType", "Designation", "Supplier",
                         "Contractor", "OrgRole")
 
-    print("-" * 40)
+    print("=" * 60)
     if "OrgName" in printOptions:
         print("Organization Name")
         print(f'   {"L->Name:":30}{org.getOrgName()}')
@@ -104,6 +105,35 @@ def displayOrganization(cur, org: Organization, printOptions: tuple = None) -> N
             person = Object.getPerson_byID(cur, personID)
             (role, description) = orgRole[roleID]
             print(f'   {"L->" + role + ":":30}{person.getFirstName()} {person.getLastName()}')
-    print("-" * 40)
+    print("=" * 60)
     
+def displayBuilding(cur, building: Building, printOptions: tuple = None) -> None:
+    if printOptions is None:
+        printOptions = ("BuildingName", "Location", "Unit")
+
+    print("=" * 60)
+    if "BuildingName" in printOptions:
+        print("Building Name")
+        print(f'   {"L->Name:":30}{building.getBuildingName()}')
+
+    if "Location" in printOptions:
+        print("Location")
+        print(f'   {"L->Street:":30}{building.getStreet()}')
+        print(f'   {"L->City:":30}{building.getCity()}')
+        print(f'   {"L->State:":30}{building.getState()}')
+        print(f'   {"L->Zip:":30}{building.getZip()}')
+
+    if "Unit" in printOptions:
+        print('-' * 60)
+        print(f' {"Unit":^5} | {"Size (sqft)"} | {"Type":^16} | {"Status":^17}')
+        print('-' * 60)
+        spaceType = Secondary.SpaceType(cur)
+        spaceStatus = Secondary.SpaceStatus(cur)
+        for unit in building.getUnit():
+            if unit[1] is None:
+                print(f' {unit[0]:^5} | {"N/A":^11} | {spaceType[unit[2]]:^16} | {spaceStatus[unit[3]]:^17}')
+            else:
+                print(f' {unit[0]:^5} | {unit[1]:^11} | {spaceType[unit[2]]:^16} | {spaceStatus[unit[3]]:^17}')
+
+    print("=" * 60)
 

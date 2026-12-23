@@ -12,6 +12,7 @@ This is deliberately a different dataset from SmallDataSet.py:
 - includes unassigned leases, people with no contact records, an organization
   with multiple types, and a person associated with multiple organizations
 - includes both one-space and multi-space leases
+- includes SpaceStatus and SpaceType lookup records for every space
 
 The explicit relationship IDs assume a freshly-created schema and that these
 commands are run in numerical order.
@@ -57,25 +58,86 @@ VALUES
 
 
 def command5() -> str:
-    return """INSERT INTO `southworks`.`Building` (buildName, street, city, state, zip)
+    return """INSERT INTO `southworks`.`Building` (buildingName, street, city, state, zip)
 VALUES
   ('Cedar Point Complex', '125 Harbor View Rd', 'Salem', 'MA', '01970'),
   ('North Mill', '48 Foundry St', 'Nashua', 'NH', '03060'),
-  ('Station Court', '210 Main St', 'Worcester', 'MA', '01608');"""
+  ('Station Court', '210 Main St', 'Worcester', 'MA', '01608'),
+  ('Riverside Exchange', '16 Canal St', 'Lowell', 'MA', '01852'),
+  ('Granite Works', '88 Mill Rd', 'Nashua', 'NH', '03060'),
+  ('Maple Trade Center', '240 Main St', 'Salem', 'MA', '01970');"""
 
 
 def command6() -> str:
-    return """INSERT INTO `southworks`.`BuildingSpace` (buildingID, unit, squareFeet)
+    return """INSERT INTO `southworks`.`SpaceStatus` (statusName)
 VALUES
-  (1, 'G1', 640),
-  (1, 'G2', 640),
-  (1, 'U10', 1875),
-  (2, 'SHOP', 4250),
-  (2, 'OFF1', 720),
-  (3, '2A', NULL);"""
+  ('Available'),
+  ('Unavailable'),
+  ('Under Maintenance'),
+  ('Not Marketed');"""
 
 
 def command7() -> str:
+    return """INSERT INTO `southworks`.`SpaceType` (typeName)
+VALUES
+  ('Residential'),
+  ('Retail'),
+  ('Office'),
+  ('Industrial'),
+  ('Maker / Workshop');"""
+
+
+def command8() -> str:
+    return """INSERT INTO `southworks`.`BuildingSpace`
+    (buildingID, unit, squareFeet, statusID, spaceTypeID)
+VALUES
+  -- Unit numbers use a consistent three-digit format: 101-105 in each building.
+  -- Preserve the original six records first to keep existing LeasedSpace IDs valid.
+  (1, '101', 640, 2, 3),
+  (1, '102', 640, 2, 3),
+  (1, '103', 1875, 2, 5),
+  (2, '101', 4250, 2, 4),
+  (2, '102', 720, 1, 2),
+  (3, '101', NULL, 2, 1),
+
+  -- Cedar Point Complex
+  (1, '104', 700, 1, 3),
+  (1, '105', 950, 3, 2),
+
+  -- North Mill
+  (2, '103', 4100, 1, 4),
+  (2, '104', 800, 3, 2),
+  (2, '105', 1150, 4, 3),
+
+  -- Station Court
+  (3, '102', 680, 1, 1),
+  (3, '103', 1050, 1, 3),
+  (3, '104', 1050, 3, 3),
+  (3, '105', 920, 4, 2),
+
+  -- Riverside Exchange
+  (4, '101', 1250, 1, 3),
+  (4, '102', 1250, 2, 3),
+  (4, '103', 2100, 3, 5),
+  (4, '104', 1800, 4, 4),
+  (4, '105', 900, 1, 2),
+
+  -- Granite Works
+  (5, '101', 3600, 2, 4),
+  (5, '102', 3600, 1, 4),
+  (5, '103', 1400, 3, 5),
+  (5, '104', 950, 1, 2),
+  (5, '105', 950, 4, 2),
+
+  -- Maple Trade Center
+  (6, '101', 700, 1, 1),
+  (6, '102', 700, 2, 1),
+  (6, '103', 1100, 1, 3),
+  (6, '104', 1100, 3, 3),
+  (6, '105', 1600, 4, 5);"""
+
+
+def command9() -> str:
     return """INSERT INTO `southworks`.`Organization` (orgName, street, city, state, zip)
 VALUES
   ('Juniper Design Studio', '90 Bridge St', 'Salem', 'MA', '01970'),
@@ -87,7 +149,7 @@ VALUES
   ('Harborlight Renovations', '205 Water Street', 'Portsmouth', 'NH', '03801');"""
 
 
-def command8() -> str:
+def command10() -> str:
     return """INSERT INTO `southworks`.`Lease` (leaseStart, leaseEnd, rent, orgID)
 VALUES
   ('2026-02-01', '2028-01-31', 1875.50, 1),
@@ -97,7 +159,7 @@ VALUES
   ('2026-11-01', '2027-10-31', 540.00, NULL);"""
 
 
-def command9() -> str:
+def command11() -> str:
     return """INSERT INTO `southworks`.`Org_has_Contact` (orgID, contact, contactTypeID)
 VALUES
   (1, '978-555-0201', 1),
@@ -109,7 +171,7 @@ VALUES
   (4, 'hello@bluelantern.example.test', 2);"""
 
 
-def command10() -> str:
+def command12() -> str:
     return """INSERT INTO `southworks`.`OrgType` (orgType, description)
 VALUES
   ('Retail', 'Sells goods directly'),
@@ -118,7 +180,7 @@ VALUES
   ('Workshop', 'Produces or repairs goods');"""
 
 
-def command11() -> str:
+def command13() -> str:
     return """INSERT INTO `southworks`.`Designation` (desName, description)
 VALUES
   ('Small Business', 'Meets small business criteria'),
@@ -127,7 +189,7 @@ VALUES
   ('Regional', 'Serves the regional area');"""
 
 
-def command12() -> str:
+def command14() -> str:
     return """INSERT INTO `southworks`.`Person_has_Role` (personID, roleID)
 VALUES
   (1, 1),
@@ -136,7 +198,7 @@ VALUES
   (4, 3);"""
 
 
-def command13() -> str:
+def command15() -> str:
     return """INSERT INTO `southworks`.`OrganizationRole` (role, description)
 VALUES
   ('Director', 'Leads the organization'),
@@ -144,7 +206,7 @@ VALUES
   ('Accounts Payable', 'Handles outgoing payments');"""
 
 
-def command14() -> str:
+def command16() -> str:
     return """INSERT INTO `southworks`.`Org_has_Person` (orgID, personID, roleID)
 VALUES
   (1, 1, 1),
@@ -157,18 +219,19 @@ VALUES
   (4, 1, 2);"""
 
 
-def command15() -> str:
-    return """INSERT INTO `southworks`.`LeasedSpace` (leaseID, spaceID)
+def command17() -> str:
+    return """INSERT INTO `southworks`.`LeasedSpace`
+    (leaseID, buildingID, unit)
 VALUES
-  (1, 1),
-  (1, 2),
-  (1, 3),
-  (2, 4),
-  (3, 5),
-  (4, 6);"""
+  (1, 1, '101'),
+  (1, 1, '102'),
+  (1, 1, '103'),
+  (2, 2, '101'),
+  (3, 2, '102'),
+  (4, 3, '101');"""
 
 
-def command16() -> str:
+def command18() -> str:
     return """INSERT INTO `southworks`.`Person_has_Lease` (personID, leaseID)
 VALUES
   (1, 1),
@@ -177,7 +240,7 @@ VALUES
   (4, 4);"""
 
 
-def command17() -> str:
+def command19() -> str:
     return """INSERT INTO `southworks`.`Org_has_Type` (orgID, orgTypeID)
 VALUES
   (1, 2),
@@ -188,7 +251,7 @@ VALUES
   (4, 2);"""
 
 
-def command18() -> str:
+def command20() -> str:
     return """INSERT INTO `southworks`.`Org_has_Designation` (orgID, desID)
 VALUES
   (1, 1),
@@ -206,7 +269,7 @@ VALUES
   (7, 4);"""
 
 
-def command19() -> str:
+def command21() -> str:
     return """INSERT INTO `southworks`.`SupplierSpecialty` (specName, description)
 VALUES
   ('Bicycle Parts', 'Parts and accessories'),
@@ -214,7 +277,7 @@ VALUES
   ('Food Service', 'Kitchen and dining supplies');"""
 
 
-def command20() -> str:
+def command22() -> str:
     return """INSERT INTO `southworks`.`ContractorSpecialty` (specName, description)
 VALUES
   ('Carpentry', 'Wood framing and finish work'),
@@ -222,7 +285,7 @@ VALUES
   ('Painting', 'Interior and exterior painting');"""
 
 
-def command21() -> str:
+def command23() -> str:
     return """INSERT INTO `southworks`.`Org_has_Contractor` (orgID, specID)
 VALUES
   (4, 1),
@@ -235,7 +298,7 @@ VALUES
   (7, 3);"""
 
 
-def command22() -> str:
+def command24() -> str:
     return """INSERT INTO `southworks`.`Org_has_Supplier` (orgID, specID)
 VALUES
   (2, 1),
@@ -248,7 +311,7 @@ VALUES
   (7, 3);"""
 
 
-def command23() -> str:
+def command25() -> str:
     return "COMMIT;"
 
 
@@ -275,5 +338,7 @@ commands = {
     20: command20,
     21: command21,
     22: command22,
-    23: command23
+    23: command23,
+    24: command24,
+    25: command25
 }
