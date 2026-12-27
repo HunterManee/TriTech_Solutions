@@ -13,6 +13,8 @@ This is deliberately a different dataset from SmallDataSet.py:
   with multiple types, and a person associated with multiple organizations
 - includes both one-space and multi-space leases
 - includes SpaceStatus and SpaceType lookup records for every space
+- includes 10 additional leases (IDs 6-15), with one-space and multi-space
+  assignments, varied organization links, and person-to-lease relationships
 
 The explicit relationship IDs assume a freshly-created schema and that these
 commands are run in numerical order.
@@ -312,6 +314,75 @@ VALUES
 
 
 def command25() -> str:
+    return """INSERT INTO `southworks`.`Lease` (leaseStart, leaseEnd, rent, orgID)
+VALUES
+  ('2026-03-01', '2027-02-28', 1450.00, 5),
+  ('2026-05-15', '2028-05-14', 2800.00, 6),
+  ('2026-09-01', '2027-08-31', 1125.00, 7),
+  ('2027-02-01', '2028-01-31', 1950.00, 1),
+  ('2025-10-01', '2026-09-30', 875.00, 2),
+  ('2026-12-01', '2027-11-30', 1675.00, 3),
+  ('2027-04-01', '2029-03-31', 3100.00, 5),
+  ('2026-08-01', '2027-07-31', 0.00, NULL),
+  ('2027-06-01', '2028-05-31', 2250.00, 6),
+  ('2025-01-01', '2025-12-31', 990.00, 7);"""
+
+
+def command26() -> str:
+    return """INSERT INTO `southworks`.`LeasedSpace`
+    (leaseID, buildingID, unit)
+VALUES
+  -- Lease 6: two adjacent office units
+  (6, 1, '104'),
+  (6, 1, '105'),
+
+  -- Lease 7: a large industrial unit
+  (7, 2, '103'),
+
+  -- Lease 8: two spaces in different buildings
+  (8, 2, '104'),
+  (8, 3, '102'),
+
+  -- Lease 9: one office unit
+  (9, 3, '103'),
+
+  -- Lease 10: a multi-space retail lease
+  (10, 4, '101'),
+  (10, 4, '105'),
+
+  -- Lease 11: one workshop
+  (11, 4, '103'),
+
+  -- Lease 12: two units in Granite Works
+  (12, 5, '102'),
+  (12, 5, '104'),
+
+  -- Lease 13: one unit in Maple Trade Center
+  (13, 6, '101'),
+
+  -- Lease 14: one unit in Maple Trade Center
+  (14, 6, '103'),
+
+  -- Lease 15: one unit in Granite Works
+  (15, 5, '105');"""
+
+
+def command27() -> str:
+    return """INSERT INTO `southworks`.`Person_has_Lease` (personID, leaseID)
+VALUES
+  (5, 6),
+  (4, 7),
+  (2, 8),
+  (1, 9),
+  (3, 10),
+  (5, 11),
+  (2, 12),
+  (4, 13),
+  (1, 14),
+  (3, 15);"""
+
+
+def command28() -> str:
     return "COMMIT;"
 
 
@@ -340,5 +411,8 @@ commands = {
     22: command22,
     23: command23,
     24: command24,
-    25: command25
+    25: command25,
+    26: command26,
+    27: command27,
+    28: command28
 }

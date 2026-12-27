@@ -65,10 +65,8 @@ class Person:
         return self.__location
     def setLocation(self, location: tuple) -> None:
         ''' (street: str, city: str, state: str, zip: str) '''
-        street: str = location[0]
-        city:   str = location[1]
-        state:  str = location[2]
-        zip:    str = location[3]
+        (street, city, state, zip) = location
+        
         if(street   == None): street  = ""
         if(city     == None): city    = ""
         if(state    == None): state   = ""

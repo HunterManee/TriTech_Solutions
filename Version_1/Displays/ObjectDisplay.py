@@ -3,6 +3,8 @@ import Queries.SecondarySearch  as Secondary
 from Objects.Person             import Person
 from Objects.Organization       import Organization
 from Objects.Building           import Building
+from Objects.Lease              import Lease
+from datetime                   import date
 
 def displayPerson(cur, person: Person, printOptions: tuple = None) -> None:
     if printOptions is None:
@@ -53,7 +55,7 @@ def displayOrganization(cur, org: Organization, printOptions: tuple = None) -> N
 
     print("=" * 60)
     if "OrgName" in printOptions:
-        print("Organization Name")
+        print("Organization")
         print(f'   {"L->Name:":30}{org.getOrgName()}')
 
     if "Location" in printOptions:
@@ -113,7 +115,7 @@ def displayBuilding(cur, building: Building, printOptions: tuple = None) -> None
 
     print("=" * 60)
     if "BuildingName" in printOptions:
-        print("Building Name")
+        print("Building")
         print(f'   {"L->Name:":30}{building.getBuildingName()}')
 
     if "Location" in printOptions:
@@ -134,6 +136,57 @@ def displayBuilding(cur, building: Building, printOptions: tuple = None) -> None
                 print(f' {unit[0]:^5} | {"N/A":^11} | {spaceType[unit[2]]:^16} | {spaceStatus[unit[3]]:^17}')
             else:
                 print(f' {unit[0]:^5} | {unit[1]:^11} | {spaceType[unit[2]]:^16} | {spaceStatus[unit[3]]:^17}')
+
+    print("=" * 60)
+
+def displayLease(cur, lease: Lease, printOptions: tuple = None) -> None:
+    if printOptions is None:
+        printOptions = ("LifeTime", "Rent", "Person",
+                        "Organization", "Space")
+
+    print("=" * 60)
+
+    if "LifeTime" in printOptions:
+        print("Life Time")
+        (start, end) = lease.getLifeTime()
+        print(f'   {"L->Start:":30}{start}')
+        print(f'   {"L->End:":30}{end}')
+
+    if "Rent" in printOptions:
+        print("Rent")
+        print(f'   {"L->":30}{lease.getRent()}')
+
+    if "Person" in printOptions:
+        print("Person")
+        for personID in lease.getPerson():
+            person = Object.getPerson_byID(cur, personID)
+            print(f'   {"L->":30}{person.getFirstName()} {person.getLastName()}')
+            
+    if "Organization" in printOptions:
+        print("Oranization")
+        orgID = lease.getOrgID()
+        if(orgID is not None): 
+            org = Object.getOrganization_byID(cur, orgID)
+            print(f'   {"L->":30}{org.getOrgName()}')
+
+    if "Space" in printOptions:
+        print("Building")
+        spaceType = Secondary.SpaceType(cur)
+        currnetId = None
+        building = None
+        for buildingID, unit in lease.getSpace():
+            if buildingID != currnetId:
+                currnetId = buildingID
+                building = Object.getBuilding_byID(cur, buildingID)
+                print(f'   {"L->Name:":30}{building.getBuildingName()}')
+                print('-' * 60)
+                print(f'{"":10}{"Unit":^5} | {"Size (sqft)"} | {"Type":^16}')
+                print('-' * 60)
+            (squareFeet, spaceTypeID, statusID) = Secondary.BuildingSpace(cur, buildingID, unit)
+            if squareFeet is None:
+                print(f'{"":10}{unit:^5} | {"N/A":^11} | {spaceType[spaceTypeID]:^16}')
+            else:
+                print(f'{"":10}{unit:^5} | {squareFeet:^11} | {spaceType[spaceTypeID]:^16}')
 
     print("=" * 60)
 

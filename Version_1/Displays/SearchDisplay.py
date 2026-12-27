@@ -136,8 +136,42 @@ queriesBuilding = {
     '5': ObjectSearch.getUnit_byStatus
 }
 
+def searchLease(cur) -> None:
+    while(True):
+            Display.clearDisplay()
+            print("Building")
+            print("=" * 60)
+            print("1: ID")
+            print("2: Person")
+            print("3: Organization")
+            print("4: Building")
+            print("=" * 60)
+            print("c: Cancel")
+            print()
+            command  = input("Enter Command => ")
+            if command == 'c': return None
+            if command not in queriesLease: continue
+            lease = queriesLease[command](cur)
+            if lease is None: continue
+    
+            while(True):
+                Display.clearDisplay()
+                ObjectDisplay.displayLease(cur, lease)
+                print("c: Cancel")
+                print()
+                command = input("Enter Command => ")
+                if command == 'c': break
+
+queriesLease = {
+    '1': ObjectSearch.getLease_byID,
+    '2': ObjectSearch.getLease_byPerson,
+    '3': ObjectSearch.getLease_byOrganization,
+    '4': ObjectSearch.getLease_byBuilding
+}
+
 optionsSearch = {
     '1' : searchPerson,
     '2' : searchOrganization,
-    '3' : searchBuilding
+    '3' : searchBuilding,
+    '4' : searchLease
 }

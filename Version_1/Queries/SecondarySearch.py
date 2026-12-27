@@ -154,3 +154,15 @@ def SpaceStatus(cur) -> dict[int, str]:
         result[statusID] = status
 
     return result
+
+def BuildingSpace(cur, buildingID, unit) -> tuple:
+    '''  return => (squareFeet: int, spaceTypeID: int, statusID: int) '''
+    sql =   '''
+            SELECT	squareFeet, spaceTypeID, statusID
+            FROM	BuildingSpace
+            WHERE	buildingID = %s
+                AND	unit = %s;
+            '''
+
+    cur.execute(sql, (buildingID, unit))
+    return cur.fetchone()

@@ -5,11 +5,11 @@ import Displays.ObjectDisplay   as ObjectDisplay
 import Objects.Person           as Person
 import Objects.Organization     as Organization
 import Objects.Building         as Building
+import Objects.Lease            as Lease
 
 import Queries.SecondarySearch  as Secondary
 
 # PERSON
-
 def Person_byName(cur, people: list[tuple]) -> Person:
     while(True):
         #Select Person
@@ -114,7 +114,6 @@ def Person_byRole(cur, output: list[tuple]) -> Person:
             if command == 'c': break
 
 # ORGANIZATION
-
 def Organization_byName(cur, organizations: list[tuple]) -> Organization:
     while(True):
         #Select Organization
@@ -146,7 +145,7 @@ def Organization_byName(cur, organizations: list[tuple]) -> Organization:
             if command == 's': return org
             if command == 'c': break
 
-def Organization_byLocation(cur, output: tuple) -> Organization:
+def Organization_byLocation(cur, output: list[tuple]) -> Organization:
     while(True):
         #Select Person
         Display.clearDisplay()
@@ -179,7 +178,7 @@ def Organization_byLocation(cur, output: tuple) -> Organization:
             if command == 's': return org
             if command == 'c': break
 
-def Organization_bySpecName(cur, output: tuple) -> Organization:
+def Organization_bySpecName(cur, output: list[tuple]) -> Organization:
     while(True):
         current = None
         #Select Person
@@ -215,7 +214,7 @@ def Organization_bySpecName(cur, output: tuple) -> Organization:
             if command == 's': return org
             if command == 'c': break
 
-def Organization_byDesingation(cur, output: tuple) -> Organization:
+def Organization_byDesingation(cur, output: list[tuple]) -> Organization:
     while(True):
         current = None
         #Select Person
@@ -252,8 +251,7 @@ def Organization_byDesingation(cur, output: tuple) -> Organization:
             if command == 'c': break
 
 # BUILDING
-
-def Building_byName(cur, output: tuple) -> Building:
+def Building_byName(cur, output: list[tuple]) -> Building:
     while(True):
         #Select Organization
         Display.clearDisplay()
@@ -284,7 +282,7 @@ def Building_byName(cur, output: tuple) -> Building:
             if command == 's': return building
             if command == 'c': break 
 
-def Unit_bySize(cur, output:tuple) -> Building:
+def Unit_bySize(cur, output:list[tuple]) -> Building:
     while(True):
         buildings = []
         #Select Person
@@ -329,7 +327,7 @@ def Unit_bySize(cur, output:tuple) -> Building:
             if command == 's': return building
             if command == 'c': break
 
-def Unit__byType(cur, output: tuple) -> Building:
+def Unit__byType(cur, output: list[tuple]) -> Building:
     while(True):
         buildings = []
         #Select Person
@@ -374,7 +372,7 @@ def Unit__byType(cur, output: tuple) -> Building:
             if command == 's': return building
             if command == 'c': break
 
-def Unit__byStatus(cur, output: tuple) -> Building:
+def Unit__byStatus(cur, output: list[tuple]) -> Building:
     while(True):
         buildings = []
         #Select Person
@@ -418,3 +416,119 @@ def Unit__byStatus(cur, output: tuple) -> Building:
             command = input("Enter command => ")
             if command == 's': return building
             if command == 'c': break
+
+# LEASE
+def Lease_byPerson(cur, output: list[tuple]) -> Lease:
+    while(True):
+        #Select Lease
+        Display.clearDisplay()
+        print("Select Lease")
+        print("=" * 60)
+        print(f'{"Com":4}|{"Person Name":28}|{"start date":^12}|{"end date":^12}')
+        print("-" * 60)
+        for index, data in enumerate(output, start=1):
+            print(f'{str(index) + ": ":4}|{data[1]:28}|{str(data[2]):^12}|{str(data[3]):^12}')
+        print("=" * 60)
+        print('c: Cancel')
+        print()
+        command = input("Enter Command => ")
+        if command == 'c': return None
+        if(not command.isdigit()): continue
+        else: command = int(command)
+        if command <= 0 or command > len(output): continue
+        index = command - 1
+        
+        while(True):
+            #Confirm Selection
+            Display.clearDisplay()
+            leaseID = output[index][0]
+            lease = ObjectSearch.getLease_byID(cur, leaseID)
+            ObjectDisplay.displayLease(cur, lease)
+            print("s: Select")
+            print("c: Cancel")
+            print()
+            command = input("Enter command => ")
+            if command == 's': return lease
+            if command == 'c': break 
+
+def Lease_byOrg(cur, output: list[tuple]) -> Lease:
+    while(True):
+        #Select Lease
+        Display.clearDisplay()
+        print("Select Lease")
+        print("=" * 60)
+        print(f'{"Com":4}|{"Organization Name":28}|{"start date":^12}|{"end date":^12}')
+        print("-" * 60)
+        for index, data in enumerate(output, start=1):
+            print(f'{str(index) + ": ":4}|{data[1]:28}|{str(data[2]):^12}|{str(data[3]):^12}')
+        print("=" * 60)
+        print('c: Cancel')
+        print()
+        command = input("Enter Command => ")
+        if command == 'c': return None
+        if(not command.isdigit()): continue
+        else: command = int(command)
+        if command <= 0 or command > len(output): continue
+        index = command - 1
+        
+        while(True):
+            #Confirm Selection
+            Display.clearDisplay()
+            leaseID = output[index][0]
+            lease = ObjectSearch.getLease_byID(cur, leaseID)
+            ObjectDisplay.displayLease(cur, lease)
+            print("s: Select")
+            print("c: Cancel")
+            print()
+            command = input("Enter command => ")
+            if command == 's': return lease
+            if command == 'c': break 
+
+def Lease_byBuilding(cur, output: list[tuple]) -> Lease:
+    while(True):
+        commands = []
+        #Select Lease
+        Display.clearDisplay()
+        print("Select Lease")
+        print("=" * 60)
+        spaceType = Secondary.SpaceType(cur)
+        spaceStatus = Secondary.SpaceStatus(cur)
+        for data in output:
+            (leaseID, buildinID, unit, buildingName, leaseStart, leaseEnd) = data
+            if leaseID not in commands:
+                if len(commands) > 0: 
+                    print("-" * 60)
+                commands.append(leaseID)
+                print(f'{"Com":4}|{"Organization Name":28}|{"start date":^12}|{"end date":^12}')
+                print("-" * 60)
+                print(f'{str(len(commands)) + ":":4}|{buildingName:28}|{str(leaseStart):^12}|{str(leaseEnd):^12}')
+                print("-" * 60)
+                print(f' {"Unit":^5} | {"Size (sqft)"} | {"Type":^16} | {"Status":^17}')
+                print('-' * 60)
+            unitDetails = Secondary.BuildingSpace(cur, data[1], data[2])
+            if unitDetails[0] is None:
+                print(f' {data[2]:^5} | {"N/A":>11} | {spaceType[unitDetails[1]]:^16} | {spaceStatus[unitDetails[2]]:^17}')
+            else:
+                print(f' {data[2]:^5} | {unitDetails[0]:>11} | {spaceType[unitDetails[1]]:^16} | {spaceStatus[unitDetails[2]]:^17}')
+        print("=" * 60)
+        print('c: Cancel')
+        print()
+        command = input("Enter Command => ")
+        if command == 'c': return None
+        if(not command.isdigit()): continue
+        else: command = int(command)
+        if command <= 0 or command > len(output): continue
+        index = command - 1 
+
+        while(True):
+            #Confirm Selection
+            Display.clearDisplay()
+            leaseID = commands[index]
+            lease = ObjectSearch.getLease_byID(cur, leaseID)
+            ObjectDisplay.displayLease(cur, lease)
+            print("s: Select")
+            print("c: Cancel")
+            print()
+            command = input("Enter command => ")
+            if command == 's': return lease
+            if command == 'c': break 

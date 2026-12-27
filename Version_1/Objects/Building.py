@@ -1,11 +1,12 @@
 
 class Building:
     def __init__(self, toCopy = None):
-        # Person Table
+        # Building Table
         self.__buildingID:      int         = None
         self.__buildingName:    tuple       = ()    #(firstName: str, lastName: str)
         self.__location:        tuple       = ()    #(street: str, city: str, state: str, zip: str)
 
+        # Intersection Table
         self.__unit:            list[tuple] = []    #[(unit: str, squareFeet: int, spaceTypeID: int, statusID: int)]   * BuildingSpace
 
 

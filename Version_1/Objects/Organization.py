@@ -1,12 +1,12 @@
 
 class Organization:
     def __init__(self, toCopy = None):
-        # Person Table
+        # Organization Table
         self.__orgID:       int         = 0
         self.__orgName:     str         = ""
         self.__location:    tuple       = ()    #(street: str, city: str, state: str, zip: str)
 
-        #Intersection Tables
+        # Intersection Tables
         self.__contact:     list[tuple] = []    #[(contact: str, contactTypeID: int)]   * Org_has_Contact
         self.__orgType:     list[int]   = []    #[orgTypeID: int]                       * Org_has_Type
         self.__designation: list[int]   = []    #[desID: int]                           * Org_has_Designation

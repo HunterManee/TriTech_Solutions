@@ -2,6 +2,7 @@ import Displays.SelectDisplay   as Select
 from Objects.Person             import Person
 from Objects.Organization       import Organization
 from Objects.Building           import Building
+from Objects.Lease              import Lease
 
 # PERSON
 def getPerson_byRole(cur) -> Person:
@@ -358,9 +359,9 @@ def getUnit_byStatus(cur) -> Building:
 			FROM 		BuildingSpace
 			INNER JOIN	Building ON Building.buildingID = BuildingSpace.buildingID
 			INNER JOIN	SpaceStatus ON SpaceStatus.statusID = BuildingSpace.statusID
-			WHERE		statusName LIKE %s;
+			WHERE		statusName = %s;
 			'''
-	cur.execute(sql, (f'%{status}%',))
+	cur.execute(sql, (f'{status}',))
 	output = cur.fetchall()
 
 	if len(output) == 0: return None
@@ -455,4 +456,126 @@ def __BuildingSpace(cur, building: Building) -> None:
 	output = cur.fetchall()
 
 	for line in output:
-         building.populateUnit(line)
+		building.populateUnit(line)
+
+# LEASE
+def getLease_byBuilding(cur) -> Lease:
+	name = input("Enter Building Name => ")
+	sql =	'''
+			SELECT 		Lease.leaseID, BuildingSpace.buildingID, BuildingSpace.unit, buildingName, leaseStart, leaseEnd
+			FROM		Lease
+			INNER JOIN	LeasedSpace		ON LeasedSpace.leaseID = Lease.leaseID
+			INNER JOIN	BuildingSpace	ON BuildingSpace.buildingID = LeasedSpace.buildingID
+									AND BuildingSpace.unit = LeasedSpace.unit
+			INNER JOIN	Building		ON Building.buildingID = BuildingSpace.buildingID
+			WHERE		buildingName LIKE %s
+			ORDER BY	buildingName ASC,
+						leaseStart DESC;
+			'''
+
+	cur.execute(sql, (f'%{name}%',))
+	output = cur.fetchall()
+
+	if(len(output) == 0): return None
+	if(len(output) == 1): getLease_byID(cur, output[0][0])
+	return Select.Lease_byBuilding(cur, output)
+
+
+def getLease_byOrganization(cur) -> Lease:
+	name = input("Enter Organization's Name => ")
+	sql =	'''
+			SELECT 		Lease.leaseID, orgName, leaseStart, leaseEnd
+			FROM 		Lease
+            INNER JOIN 	Organization ON Organization.orgID = Lease.orgID
+			WHERE 		orgName LIKE %s
+			ORDER BY 	orgName ASC,
+						leaseStart DESC;
+			'''
+
+	cur.execute(sql, (f'%{name}%',))
+	output = cur.fetchall()
+
+	if(len(output) == 0): return None
+	if(len(output) == 1): getLease_byID(cur, output[0][0])
+	return Select.Lease_byOrg(cur, output)
+
+def getLease_byPerson(cur) -> Lease:
+	name = input("Enter Person's Name => ")
+	sql =	'''
+			SELECT Lease.leaseID, FullName, leaseStart, leaseEnd
+			FROM (
+				SELECT PersonID, CONCAT (firstName, ' ', lastName) AS FullName
+				FROM Person
+				) AS People
+			INNER JOIN 	Person_has_Lease ON Person_has_Lease.personID = People.personID
+			INNER JOIN 	Lease ON Lease.leaseID = Person_has_Lease.leaseID
+			WHERE 		FullName LIKE %s
+			ORDER BY 	FullName ASC,
+						leaseStart DESC;
+			'''
+
+	cur.execute(sql, (f'%{name}%',))
+	output = cur.fetchall()
+
+	if(len(output) == 0): return None
+	if(len(output) == 1): getLease_byID(cur, output[0][0])
+	return Select.Lease_byPerson(cur, output)
+    
+
+def getLease_byID(cur, leaseID: int = None) -> Lease:
+	if leaseID is None:
+		leaseID = input("Enter Lease ID => ")
+		if not leaseID.isdigit(): return None
+		else: leaseID = int(leaseID)
+
+	sql =	'''
+			SELECT 	leaseStart, leaseEnd, rent, orgID
+			FROM 	Lease
+			WHERE	leaseID = %s;
+		'''
+
+	cur.execute(sql, (leaseID, ))
+	output = cur.fetchone()
+	if output is None: return None
+
+	lease = Lease()
+	lease.setLeaseID(leaseID)
+	lease.populateLease(output)
+
+	__Person_has_Lease(cur, lease)
+	__LeaseSpace(cur, lease)
+
+	return lease
+
+def __Person_has_Lease(cur, lease: Lease) -> None:
+	leaseID = lease.getLeaseID()
+
+	sql =	'''
+			SELECT 		personID
+			FROM		Lease
+			INNER JOIN	Person_has_Lease ON Person_has_Lease.leaseID = Lease.leaseID
+			WHERE		Lease.leaseID = %s;
+			'''
+    
+	cur.execute(sql, (leaseID,))
+	output = cur.fetchall()
+
+	for person in output:
+		lease.populatePerson(person)
+
+def __LeaseSpace(cur, lease: Lease) -> None:
+	leaseID = lease.getLeaseID()
+
+	sql = 	'''
+			SELECT		buildingID, unit
+            FROM		Lease
+            INNER JOIN	LeasedSpace ON LeasedSpace.leaseID = Lease.leaseID
+            WHERE		Lease.leaseID = %s
+			'''
+
+	cur.execute(sql, (leaseID,))
+	output = cur.fetchall()
+
+	for space in output:
+		lease.populateSpace(space)
+	
